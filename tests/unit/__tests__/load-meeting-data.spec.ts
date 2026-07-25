@@ -12,6 +12,7 @@ describe('loadMeetingData', () => {
   it('loads data correctly', () => {
     const data: JSONData[] = [
       {
+        id: 123,
         name: 'Test Meeting',
         slug: 'test-meeting',
         time: '09:00',
@@ -72,6 +73,7 @@ describe('loadMeetingData', () => {
         isInPerson: true,
         isOnline: false,
         isTempClosed: false,
+        id: 123,
         name: 'Test Meeting',
         regions: ['Anytown'],
         search: '123 main st, anytown, ok, usa\ttest meeting\tanytown',

@@ -32,6 +32,7 @@ export type JSONData = {
   group?: string;
   group_notes?: string;
   homegroup_online?: string;
+  id?: number | string;
   latitude?: string | number;
   location?: string;
   location_notes?: string;

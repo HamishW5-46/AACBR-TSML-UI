@@ -473,6 +473,7 @@ export function loadMeetingData(
       group,
       group_notes,
       homegroup_online: validateHomegroupOnline(meeting),
+      id: meeting.id,
       isActive,
       isInPerson,
       isOnline,
