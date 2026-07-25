@@ -101,17 +101,7 @@ export default function Meeting() {
     url: meeting.url ?? location.href,
   };
 
-  let feedback_emails = settings.feedback_emails;
-  if (Array.isArray(meeting.feedback_emails)) {
-    feedback_emails = meeting.feedback_emails;
-  }
-  if ('string' === typeof meeting.feedback_emails) {
-    feedback_emails = (meeting.feedback_emails as string)
-      .split(',')
-      .map(e => e.trim())
-      .filter(e => e);
-  }
-
+  const feedback_emails = settings.feedback_emails;
   const feedbackFormEnabled =
     !!settings.feedback_form && feedback_emails.length > 0;
   const feedback_url = meeting.feedback_url
