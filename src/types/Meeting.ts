@@ -32,6 +32,7 @@ export interface Meeting {
   group?: string;
   group_notes?: string;
   homegroup_online?: string;
+  id?: number | string;
   isActive?: boolean;
   isInPerson?: boolean;
   isOnline?: boolean;
