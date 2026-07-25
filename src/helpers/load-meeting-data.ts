@@ -42,7 +42,8 @@ export function loadMeetingData(
   const longitudes: number[] = [];
 
   // loop through each entry
-  flattenDays(data).forEach(meeting => {
+  flattenDays(data).forEach(meetingInput => {
+    const meeting = decodeMeetingText(meetingInput);
     const {
       contact_1_email,
       contact_1_name,
@@ -628,6 +629,62 @@ export function loadMeetingData(
       : undefined;
 
   return { bounds, capabilities, indexes, meetings, slugs };
+}
+
+const decodedTextFields = [
+  'address',
+  'city',
+  'conference_phone_notes',
+  'conference_url_notes',
+  'contact_1_name',
+  'contact_2_name',
+  'contact_3_name',
+  'country',
+  'district',
+  'entity',
+  'entity_location',
+  'formatted_address',
+  'group',
+  'group_notes',
+  'location',
+  'location_notes',
+  'name',
+  'notes',
+  'postal_code',
+  'region',
+  'state',
+  'sub_region',
+  'sub_sub_region',
+] as const;
+
+type DecodedTextField = (typeof decodedTextFields)[number];
+
+function decodeMeetingText(meeting: JSONDataFlat): JSONDataFlat {
+  const decoded = { ...meeting };
+  const decodedRecord = decoded as Record<DecodedTextField, string | undefined>;
+
+  decodedTextFields.forEach(field => {
+    const value = decodedRecord[field];
+    if (typeof value === 'string') {
+      decodedRecord[field] = decodeHtmlEntities(value);
+    }
+  });
+
+  if (Array.isArray(decoded.regions)) {
+    decoded.regions = decoded.regions.map(decodeHtmlEntities);
+  }
+
+  return decoded;
+}
+
+function decodeHtmlEntities(value: string): string {
+  if (!value.includes('&')) {
+    return value;
+  }
+
+  const decoder = document.createElement('textarea');
+  decoder.innerHTML = value;
+  return decoder.value;
 }
 
 // look for data with multiple days and make them all single

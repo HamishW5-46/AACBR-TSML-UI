@@ -146,6 +146,49 @@ describe('loadMeetingData', () => {
     });
   });
 
+  it('decodes HTML entities in meeting text fields', () => {
+    const data: JSONData[] = [
+      {
+        name: 'Young &amp; Free',
+        slug: 'young-free',
+        time: '09:00',
+        formatted_address: '1 A &amp; B St, Canberra, ACT, Australia',
+        location: 'A &amp; B Hall',
+        regions: ['Canberra &amp; Region'],
+        day: '0',
+      },
+    ];
+    const { meetings } = loadMeetingData(
+      data,
+      {
+        coordinates: false,
+        distance: false,
+        geolocation: false,
+        inactive: false,
+        location: false,
+        region: false,
+        sharing: false,
+        time: false,
+        type: false,
+        weekday: false,
+      },
+      defaults,
+      defaults.strings[defaults.language],
+      'Australia/Sydney'
+    );
+
+    expect(meetings['young-free']).toEqual(
+      expect.objectContaining({
+        formatted_address: '1 A & B St, Canberra, ACT, Australia',
+        location: 'A & B Hall',
+        name: 'Young & Free',
+        regions: ['Canberra & Region'],
+        search:
+          '1 a & b st, canberra, act, australia\ta & b hall\tyoung & free\tcanberra & region',
+      })
+    );
+  });
+
   it('loads meetings with Zoom registration URLs correctly', () => {
     const data: JSONData[] = [
       {
