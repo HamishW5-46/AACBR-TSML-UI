@@ -78,10 +78,10 @@ export default function FeedbackModal({
   const [turnstileToken, setTurnstileToken] = useState('');
   const firstInput = useRef<HTMLInputElement>(null);
   const turnstileContainer = useRef<HTMLDivElement>(null);
-  const turnstileWidget = useRef<string>();
+  const turnstileWidget = useRef<string | undefined>(undefined);
 
   const publicUrl = settings.feedback_public_origin
-    ? `${settings.feedback_public_origin.replace(/\/$/, '')}/${meeting.slug}`
+    ? `${settings.feedback_public_origin.replace(/\/$/, '')}/${meeting.slug}/`
     : (meeting.url ?? window.location.href);
   const turnstileSiteKey = settings.feedback_form?.turnstile_site_key;
 
@@ -148,7 +148,9 @@ export default function FeedbackModal({
     };
   }, [open, strings.feedback_turnstile_error, turnstileSiteKey]);
 
-  if (!open || !settings.feedback_form) {
+  const feedbackForm = settings.feedback_form;
+
+  if (!open || !feedbackForm) {
     return null;
   }
 
@@ -164,8 +166,8 @@ export default function FeedbackModal({
     }
 
     const formData = new FormData(event.currentTarget);
-    formData.set('action', settings.feedback_form.action);
-    formData.set('nonce', settings.feedback_form.nonce);
+    formData.set('action', feedbackForm.action);
+    formData.set('nonce', feedbackForm.nonce);
     formData.set('cf-turnstile-response', turnstileToken);
     formData.set('loaded_at', `${loadedAt}`);
     formData.set('meeting_id', `${meeting.id ?? ''}`);
@@ -178,7 +180,7 @@ export default function FeedbackModal({
     formData.set('meeting_region', meeting.regions?.join(' > ') ?? '');
 
     try {
-      const response = await fetch(settings.feedback_form.endpoint, {
+      const response = await fetch(feedbackForm.endpoint, {
         body: formData,
         credentials: 'same-origin',
         method: 'POST',

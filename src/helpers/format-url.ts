@@ -5,33 +5,38 @@ export function formatUrl(
   includeDomain = false
 ) {
   const query = {};
-
-  const path = input.meeting ?? '';
-  delete input.meeting;
+  const { meeting, ...urlInput } = input;
+  const path = meeting ?? '';
 
   // region, time, type, and weekday
   settings.filters
-    .filter(filter => typeof input[filter] !== 'undefined')
-    .filter(filter => input[filter]?.length)
+    .filter(filter => typeof urlInput[filter] !== 'undefined')
+    .filter(filter => urlInput[filter]?.length)
     .forEach(filter => {
       // @ts-expect-error TODO
-      query[filter] = input[filter].join('/');
+      query[filter] = urlInput[filter].join('/');
     });
 
   // distance
-  if (typeof input.distance !== 'undefined') {
+  if (typeof urlInput.distance !== 'undefined') {
     // @ts-expect-error TODO
-    query.distance = input.distance.toString();
+    query.distance = urlInput.distance.toString();
   }
 
-  // meeting, mode, search, view
-  settings.params
-    .filter(param => typeof input[param] !== 'undefined')
-    .filter(param => input[param] !== settings.defaults[param])
-    .forEach(param => {
+  // mode, search, and view
+  settings.params.forEach(param => {
+    if (param === 'meeting') {
+      return;
+    }
+
+    if (
+      typeof urlInput[param] !== 'undefined' &&
+      urlInput[param] !== settings.defaults[param]
+    ) {
       // @ts-expect-error TODO
-      query[param] = input[param];
-    });
+      query[param] = urlInput[param];
+    }
+  });
 
   // create a query string with only values in use
   const queryString = new URLSearchParams(query)
@@ -40,7 +45,8 @@ export function formatUrl(
     .replace(/%20/g, '+')
     .replace(/%2C/g, ',');
 
-  const base = includeDomain ? `${window.location.origin}` : '';
+  const base = includeDomain ? window.location.origin : '';
+  const pathname = path ? `/${path}/` : '/';
 
-  return `${base}/${path}${queryString.length ? `?${queryString}` : ''}`;
+  return `${base}${pathname}${queryString ? `?${queryString}` : ''}`;
 }

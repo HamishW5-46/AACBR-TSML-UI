@@ -35,6 +35,6 @@ describe('formatUrl', () => {
         },
         defaults
       )
-    ).toStrictEqual('/foo?search=bar&mode=location&view=map');
+    ).toStrictEqual('/foo/?search=bar&mode=location&view=map');
   });
 });
