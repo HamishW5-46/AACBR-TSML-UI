@@ -1,4 +1,4 @@
-import { FormEvent, useEffect, useRef, useState } from 'react';
+import { FormEvent, useEffect, useMemo, useRef, useState } from 'react';
 
 import { buttonCss, formControlCss } from '../styles';
 import { useSettings } from '../hooks';
@@ -23,6 +23,13 @@ declare global {
 }
 
 let turnstileScriptPromise: Promise<void> | undefined;
+
+type FeedbackChangeField = {
+  key: string;
+  label: string;
+  current?: string;
+  multiline?: boolean;
+};
 
 function loadTurnstileScript() {
   if (window.turnstile) {
@@ -76,6 +83,9 @@ export default function FeedbackModal({
   const [sending, setSending] = useState(false);
   const [sent, setSent] = useState(false);
   const [turnstileToken, setTurnstileToken] = useState('');
+  const [selectedChanges, setSelectedChanges] = useState<Set<string>>(
+    () => new Set()
+  );
   const firstInput = useRef<HTMLInputElement>(null);
   const turnstileContainer = useRef<HTMLDivElement>(null);
   const turnstileWidget = useRef<string | undefined>(undefined);
@@ -84,6 +94,43 @@ export default function FeedbackModal({
     ? `${settings.feedback_public_origin.replace(/\/$/, '')}/${meeting.slug}/`
     : (meeting.url ?? window.location.href);
   const turnstileSiteKey = settings.feedback_form?.turnstile_site_key;
+  const changeFields = useMemo<FeedbackChangeField[]>(() => {
+    const fields: FeedbackChangeField[] = [
+      { key: 'name', label: 'Meeting name', current: meeting.name },
+      { key: 'time', label: 'Time', current: meetingTime },
+      {
+        key: 'location',
+        label: 'Location / group',
+        current: meeting.location ?? meeting.group,
+      },
+      {
+        key: 'address',
+        label: 'Address / platform',
+        current: meeting.formatted_address,
+      },
+      {
+        key: 'region',
+        label: 'Region',
+        current: meeting.regions?.join(' > '),
+      },
+      { key: 'phone', label: 'Phone', current: meeting.phone },
+      { key: 'email', label: 'Email', current: meeting.email },
+      { key: 'website', label: 'Website', current: meeting.website },
+      {
+        key: 'conference_url',
+        label: 'Online meeting link',
+        current: meeting.conference_url,
+      },
+      {
+        key: 'notes',
+        label: 'Notes',
+        current: meeting.notes,
+        multiline: true,
+      },
+    ];
+
+    return fields.filter(field => field.current?.trim());
+  }, [meeting, meetingTime]);
 
   useEffect(() => {
     if (!open) {
@@ -95,6 +142,7 @@ export default function FeedbackModal({
     setSending(false);
     setSent(false);
     setTurnstileToken('');
+    setSelectedChanges(new Set());
     setTimeout(() => firstInput.current?.focus(), 0);
 
     const onKeyDown = (event: KeyboardEvent) => {
@@ -153,6 +201,18 @@ export default function FeedbackModal({
   if (!open || !feedbackForm) {
     return null;
   }
+
+  const toggleChangeField = (key: string) => {
+    setSelectedChanges(current => {
+      const next = new Set(current);
+      if (next.has(key)) {
+        next.delete(key);
+      } else {
+        next.add(key);
+      }
+      return next;
+    });
+  };
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -312,6 +372,91 @@ export default function FeedbackModal({
                 required
               />
             </label>
+            {changeFields.length > 0 && (
+              <fieldset
+                css={{
+                  border: '1px solid var(--medium)',
+                  borderRadius: 'var(--border-radius)',
+                  display: 'grid',
+                  gap: '0.75rem',
+                  margin: 0,
+                  padding: '0.75rem',
+                }}
+              >
+                <legend css={{ padding: '0 0.25rem' }}>
+                  Suggested changes
+                </legend>
+                {changeFields.map(field => {
+                  const selected = selectedChanges.has(field.key);
+                  return (
+                    <div
+                      css={{
+                        borderTop: '1px solid var(--medium)',
+                        display: 'grid',
+                        gap: '0.5rem',
+                        paddingTop: '0.75rem',
+                        '&:first-of-type': {
+                          borderTop: 0,
+                          paddingTop: 0,
+                        },
+                      }}
+                      key={field.key}
+                    >
+                      <label
+                        css={{
+                          alignItems: 'start',
+                          display: 'grid',
+                          gap: '0.5rem',
+                          gridTemplateColumns: 'auto minmax(0, 1fr)',
+                        }}
+                      >
+                        <input
+                          checked={selected}
+                          onChange={() => toggleChangeField(field.key)}
+                          type="checkbox"
+                        />
+                        <span>
+                          <strong>{field.label}</strong>
+                          <span
+                            css={{
+                              color: 'var(--inactive)',
+                              display: 'block',
+                              fontSize: '0.9em',
+                              overflowWrap: 'anywhere',
+                            }}
+                          >
+                            {field.current}
+                          </span>
+                        </span>
+                      </label>
+                      {selected &&
+                        (field.multiline ? (
+                          <textarea
+                            css={[
+                              formControlCss,
+                              {
+                                minHeight: '6rem',
+                                resize: 'vertical',
+                                whiteSpace: 'normal',
+                              },
+                            ]}
+                            defaultValue={field.current}
+                            maxLength={2000}
+                            name={`feedback_changes[${field.key}]`}
+                          />
+                        ) : (
+                          <input
+                            css={formControlCss}
+                            defaultValue={field.current}
+                            maxLength={500}
+                            name={`feedback_changes[${field.key}]`}
+                          />
+                        ))}
+                    </div>
+                  );
+                })}
+              </fieldset>
+            )}
             <input
               autoComplete="off"
               css={{ display: 'none' }}
