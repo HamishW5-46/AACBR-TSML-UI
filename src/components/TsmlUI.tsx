@@ -31,10 +31,6 @@ export default function TsmlUI({
   timezone?: string;
 }) {
   useEffect(() => {
-    console.log(
-      'TSML UI meeting finder: https://github.com/code4recovery/tsml-ui'
-    );
-
     // add body class to help people style their pages
     document.body.classList.add('tsml-ui');
     return () => {
