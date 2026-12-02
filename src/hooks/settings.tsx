@@ -180,7 +180,9 @@ export const SettingsProvider = ({
     );
 
     // set Luxon's locale for time formatting
-    Settings.defaultLocale = settings.language;
+    Settings.defaultLocale =
+      settings.locale ??
+      (settings.language === 'en' ? 'en-AU' : settings.language);
 
     return { settings, strings };
   }, [userSettings]);

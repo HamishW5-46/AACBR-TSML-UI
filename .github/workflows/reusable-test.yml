@@ -31,7 +31,8 @@ jobs:
           github-token: ${{ secrets.GITHUB_TOKEN }}
 
   test-e2e:
-    runs-on: ubuntu-latest
+    # Playwright 1.59.1 does not support Ubuntu 26.04 (ubuntu-latest).
+    runs-on: ubuntu-24.04
     steps:
       - name: checkout 🛒
         uses: actions/checkout@v6

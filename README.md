@@ -278,7 +278,13 @@ To remove:
 
 If you are only listing meetings in a single timezone, e.g. Philadelphia, PA, then you should specify a `data-timezone` attribute in your embed code. This must be in the proper [IANA timezone format](https://en.wikipedia.org/wiki/List_of_tz_database_time_zones) e.g. `America/New_York`. TSML UI will assume that any meetings without a specified timezone are in that zone.
 
-However if your site lists meetings in a variety of timezones, and you have a timezone key/column in your meeting data, then you may omit the `data-timezone` attribute and times will be translated into the user's timezone.
+Meeting times are always displayed in the browser's timezone, including when `data-timezone` is supplied. This attribute is a **source timezone fallback**, not a display override. Explicit meeting timezone values take precedence. Do not set it to GMT/UTC unless that is the actual schedule's timezone. For Canberra use `Australia/Sydney`.
+
+The table, weekday/time filters and sorting use browser-local days and times. Meeting details retain a labelled **Venue / Host Time** alongside **Your Time (Browser Timezone)** when the zones differ. This applies to in-person, hybrid and online meetings; the source zone is the venue zone for physical meetings and the organiser's scheduling zone for online meetings.
+
+Weekly schedules are resolved in the source IANA zone for the ongoing or next occurrence before conversion, so DST can change the viewer's weekday/time without changing the host's weekly wall-clock schedule. Overnight end times fall on the next source-zone day. Calendar buttons export one upcoming occurrence and do not change the meeting object. There is no RRULE or holiday/exception support. Reload a page left open across a meeting or DST transition to refresh displayed occurrences and filters. Nonexistent or ambiguous source times at DST transitions follow Luxon's default resolution; organisers should confirm such schedules.
+
+English presentation defaults to Australian dates (day/month/year) and 12-hour times. Set `tsml_react_config.locale` (for example, `en-AU`) to override formatting independently of the translation language. This does not change source parsing: Google Sheets slash dates retain their existing month/day/year import convention. Offset-free SQL updated timestamps are interpreted in the meeting/source zone; date-only values should remain calendar dates.
 
 Note: The WordPress plugin 12 Step Meeting List does not yet support timezone keys in meeting data.
 

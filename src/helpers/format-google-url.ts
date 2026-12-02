@@ -1,6 +1,5 @@
-import { DateTime } from 'luxon';
-
 import { Meeting } from '../types';
+import { nextOccurrence } from './next-occurrence';
 
 // build a Google Calendar pre-filled event URL from a meeting
 export function formatGoogleUrl(meeting: Meeting): string | undefined {
@@ -8,13 +7,11 @@ export function formatGoogleUrl(meeting: Meeting): string | undefined {
 
   const fmt = "yyyyMMdd'T'HHmmss";
 
-  let { start, end } = meeting;
-
-  // make sure it's in the future (same logic as format-ics)
-  if (start < DateTime.now()) {
-    start = start.plus({ week: 1 });
-    end = end.plus({ week: 1 });
-  }
+  const { start, end } = nextOccurrence(
+    meeting.start,
+    meeting.end,
+    meeting.timezone
+  );
 
   const startUtc = start.setZone('UTC').toFormat(fmt) + 'Z';
   const endUtc = end.setZone('UTC').toFormat(fmt) + 'Z';

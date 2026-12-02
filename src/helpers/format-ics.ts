@@ -1,6 +1,5 @@
-import { DateTime } from 'luxon';
-
 import { Meeting } from '../types';
+import { nextOccurrence } from './next-occurrence';
 
 import { iOS } from './user-agent';
 
@@ -10,18 +9,18 @@ export function formatIcs(meeting: Meeting) {
 
   if (!meeting.start || !meeting.end) return;
 
-  // make sure it's in the future
-  if (meeting.start < DateTime.now()) {
-    meeting.start = meeting.start.plus({ week: 1 });
-    meeting.end = meeting.end.plus({ week: 1 });
-  }
+  const { start, end } = nextOccurrence(
+    meeting.start,
+    meeting.end,
+    meeting.timezone
+  );
 
   // start building event
   const event = [
     `SUMMARY:${meeting.name}`,
-    `DTSTAMP:${meeting.start.setZone('UTC').toFormat(fmt)}Z`,
-    `DTSTART;TZID=${meeting.timezone}:${meeting.start.setZone(meeting.timezone).toFormat(fmt)}`,
-    `DTEND;TZID=${meeting.timezone}:${meeting.end.setZone(meeting.timezone).toFormat(fmt)}`,
+    `DTSTAMP:${start.setZone('UTC').toFormat(fmt)}Z`,
+    `DTSTART;TZID=${meeting.timezone}:${start.setZone(meeting.timezone).toFormat(fmt)}`,
+    `DTEND;TZID=${meeting.timezone}:${end.setZone(meeting.timezone).toFormat(fmt)}`,
   ];
 
   // start building description

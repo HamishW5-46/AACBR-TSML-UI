@@ -1,4 +1,4 @@
-import { DateTime, WeekdayNumbers } from 'luxon';
+import { DateTime, Settings, WeekdayNumbers } from 'luxon';
 
 import { flattenAndSortIndexes } from './flatten-and-sort-indexes';
 import { formatAddress } from './format-address';
@@ -276,6 +276,26 @@ export function loadMeetingData(
         });
       }
 
+      if (end <= start) end = end.plus({ days: 1 });
+
+      // An overnight Sunday meeting can still be running on Monday.
+      if (start > DateTime.now() && end.minus({ weeks: 1 }) > DateTime.now()) {
+        start = start.minus({ weeks: 1 });
+        end = end.minus({ weeks: 1 });
+      }
+
+      // Preserve ongoing meetings; advance finished meetings in the source zone.
+      if (end <= DateTime.now()) {
+        start = start.plus({ weeks: 1 }).set({ hour, minute });
+        if (meeting.end_time) {
+          const [endHour, endMinute] = meeting.end_time.split(':').map(Number);
+          end = start.set({ hour: endHour, minute: endMinute });
+          if (end <= start) end = end.plus({ days: 1 });
+        } else {
+          end = start.plus({ minutes: settings.duration });
+        }
+      }
+
       // check valid end time
       if (!end.isValid) {
         return warn(`invalid end (${end.invalidExplanation})`, meeting);
@@ -287,9 +307,16 @@ export function loadMeetingData(
       }
 
       // normalize timezones
-      start = start.setZone(timezone ? timezone : 'local');
+      start = start
+        .setZone(Settings.defaultZone)
+        .setLocale(
+          settings.locale ??
+            (settings.language === 'en' ? 'en-AU' : settings.language)
+        );
       if (end) {
-        end = end.setZone(timezone ? timezone : 'local');
+        end = end
+          .setZone(Settings.defaultZone)
+          .setLocale(start.locale ?? 'en-AU');
       }
 
       // day & time indexes
@@ -315,7 +342,7 @@ export function loadMeetingData(
 
       // time differences for sorting
       const minutes_midnight = start.hour * 60 + start.minute;
-      minutes_week = minutes_midnight + meeting.day * 1440;
+      minutes_week = minutes_midnight + (start.weekday % 7) * 1440;
 
       // time index (can be multiple)
       const times = [];
@@ -409,12 +436,22 @@ export function loadMeetingData(
     // optional updated date
     let updated;
     if (meeting.updated) {
-      updated = DateTime.fromSQL(meeting.updated).setZone(timezone);
+      updated = DateTime.fromSQL(meeting.updated, {
+        zone: meeting.timezone ?? timezone ?? 'local',
+      });
+      // Date-only metadata is a calendar date, not an instant.
+      if (meeting.updated.includes(':'))
+        updated = updated.setZone(Settings.defaultZone);
       if (!updated.isValid) {
         warn(`invalid updated (${updated.invalidExplanation})`, meeting);
         updated = undefined;
       } else {
-        updated = updated.toLocaleString();
+        updated = updated
+          .setLocale(
+            settings.locale ??
+              (settings.language === 'en' ? 'en-AU' : settings.language)
+          )
+          .toLocaleString(DateTime.DATE_SHORT);
       }
     }
 
