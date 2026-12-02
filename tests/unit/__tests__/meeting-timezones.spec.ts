@@ -52,16 +52,16 @@ const load = (
     fallback
   );
 
-describe('Australian presentation and browser-local schedules', () => {
+describe('Australian presentation and meeting-local schedules', () => {
   it('uses the next Sunday offset after Sydney DST starts', () => {
     const { meetings } = load();
-    expect(meetings.test.start?.toISO()).toBe('2026-10-04T06:00:00.000+08:00');
+    expect(meetings.test.start?.toISO()).toBe('2026-10-04T09:00:00.000+11:00');
     expect(meetings.test.start?.locale).toBe('en-AU');
   });
   it('uses the next Sunday offset after Sydney DST ends', () => {
     Settings.now = () => Date.parse('2026-04-03T02:00:00Z');
     expect(load().meetings.test.start?.toISO()).toBe(
-      '2026-04-05T07:00:00.000+08:00'
+      '2026-04-05T09:00:00.000+10:00'
     );
   });
   it.each([
@@ -72,28 +72,28 @@ describe('Australian presentation and browser-local schedules', () => {
     },
     { formatted_address: '1 Main St, Canberra, ACT, Australia' },
   ])(
-    'converts online, physical and hybrid meetings and keeps the source zone: %o',
+    'keeps online, physical and hybrid list times in the source zone: %o',
     context => {
       const meeting = load(context).meetings.test;
-      expect(meeting.start?.zoneName).toBe('Australia/Perth');
+      expect(meeting.start?.zoneName).toBe('Australia/Sydney');
       expect(meeting.timezone).toBe('Australia/Sydney');
-      expect(meeting.start?.hour).toBe(6);
+      expect(meeting.start?.hour).toBe(9);
     }
   );
   it('uses the fallback as source only and honours an explicit source zone', () => {
     expect(
       load({ timezone: undefined }, 'Australia/Brisbane').meetings.test.start
         ?.hour
-    ).toBe(7);
-    expect(load({}, 'UTC').meetings.test.start?.hour).toBe(6);
+    ).toBe(9);
+    expect(load({}, 'UTC').meetings.test.start?.hour).toBe(9);
   });
-  it('indexes and sorts by the displayed weekday after crossing midnight', () => {
+  it('keeps source weekday indexes and sorting when the browser is on another day', () => {
     Settings.defaultZone = 'America/Los_Angeles';
     const { meetings, indexes } = load({ day: 1, time: '00:30' });
-    expect(meetings.test.start?.weekday).toBe(7);
-    expect(indexes.weekday[0].key).toBe('sunday');
+    expect(meetings.test.start?.weekday).toBe(1);
+    expect(indexes.weekday[0].key).toBe('monday');
     expect(meetings.test.minutes_week).toBe(
-      meetings.test.start!.hour * 60 + 30
+      1440 + meetings.test.start!.hour * 60 + 30
     );
   });
   it('keeps an overnight Sunday occurrence ongoing on Monday', () => {

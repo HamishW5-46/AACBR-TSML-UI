@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 
 import { useNavigate } from 'react-router-dom';
 
+import { formatTimezone } from '../helpers/format-timezone';
 import { formatUrl, formatString as i18n } from '../helpers';
 import {
   useData,
@@ -148,7 +149,8 @@ export default function Table() {
     } else if (key === 'time') {
       return meeting.start ? (
         <time title={meeting.start.zoneName ?? undefined}>
-          <span>{meeting.start.toFormat('t ZZZZ')}</span>
+          <span>{meeting.start.toFormat('t')}</span>
+          <span className="tsml-timezone">{formatTimezone(meeting.start)}</span>
           <span>{meeting.start.toFormat('cccc')}</span>
         </time>
       ) : (
