@@ -10,6 +10,7 @@ import { useParams } from 'react-router-dom';
 
 import { getDistance, getIndexByKey } from '../helpers';
 import { Meeting } from '../types';
+import { nextOccurrence } from '../helpers/next-occurrence';
 import { useData } from './data';
 import { useInput } from './input';
 import { useLocation } from './location';
@@ -147,7 +148,13 @@ export const FilterProvider = ({ children }: PropsWithChildren) => {
         meetings[slug].start?.diff(now, 'minutes').minutes ?? -9999;
       // if time is earlier than X minutes ago, increment diff by a week
       if (timeDiff[slug] < settings.now_offset) {
-        timeDiff[slug] += 10080;
+        const { start, end, timezone } = meetings[slug];
+        if (start && end) {
+          timeDiff[slug] = nextOccurrence(start, end, timezone, now).start.diff(
+            now,
+            'minutes'
+          ).minutes;
+        }
       }
     });
 

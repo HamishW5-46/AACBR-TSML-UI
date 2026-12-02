@@ -147,8 +147,8 @@ export default function Table() {
       return meeting.regions[meeting.regions.length - 1];
     } else if (key === 'time') {
       return meeting.start ? (
-        <time>
-          <span>{meeting.start.toFormat('t')}</span>
+        <time title={meeting.start.zoneName ?? undefined}>
+          <span>{meeting.start.toFormat('t ZZZZ')}</span>
           <span>{meeting.start.toFormat('cccc')}</span>
         </time>
       ) : (

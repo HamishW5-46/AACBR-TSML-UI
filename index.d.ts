@@ -44,6 +44,7 @@ interface TSMLReactConfig {
   flags?: string[];
   in_person_types: string[];
   language: Lang;
+  locale?: string;
   map: {
     markers: {
       geocode: MapMarker;

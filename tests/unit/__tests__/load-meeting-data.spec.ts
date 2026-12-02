@@ -1,4 +1,13 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { Settings } from 'luxon';
+
+const originalZone = Settings.defaultZone;
+beforeEach(() => {
+  Settings.defaultZone = 'America/Los_Angeles';
+});
+afterEach(() => {
+  Settings.defaultZone = originalZone;
+});
 
 import {
   flattenDays,
