@@ -308,15 +308,13 @@ export function loadMeetingData(
 
       // normalize timezones
       start = start
-        .setZone(Settings.defaultZone)
+        .setZone(meeting.timezone)
         .setLocale(
           settings.locale ??
             (settings.language === 'en' ? 'en-AU' : settings.language)
         );
       if (end) {
-        end = end
-          .setZone(Settings.defaultZone)
-          .setLocale(start.locale ?? 'en-AU');
+        end = end.setZone(meeting.timezone).setLocale(start.locale ?? 'en-AU');
       }
 
       // day & time indexes

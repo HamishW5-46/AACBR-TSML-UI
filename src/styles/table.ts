@@ -31,6 +31,7 @@ export const tableChicletCss = (
 `;
 
 export const tableCss = css`
+  --time-column-width: 7.5em;
   border: 0 !important;
   border-spacing: 0;
   table-layout: auto;
@@ -54,15 +55,19 @@ export const tableCss = css`
   td {
     cursor: pointer;
     display: block;
-    padding: 0 ${size.gutter / 2}px 0 103px !important;
+    padding: 0 ${size.gutter / 2}px 0 var(--time-column-width) !important;
     &.tsml-time,
     &.tsml-distance {
       padding-left: ${size.gutter / 2}px !important;
       position: absolute;
     }
+    &.tsml-time {
+      max-width: var(--time-column-width);
+      box-sizing: border-box;
+    }
     &.tsml-distance {
       font-size: calc(var(--font-size) * 1.25);
-      top: 56px;
+      top: calc(4.5em + ${size.gutter / 2}px);
     }
     &[colspan] {
       padding-left: ${size.gutter / 2}px !important;
@@ -108,6 +113,10 @@ export const tableCss = css`
     display: block;
     padding: ${size.gutter / 2}px ${size.gutter / 2}px;
     position: relative;
+    min-height: calc(4.5em + ${size.gutter}px);
+    &:has(td.tsml-distance) {
+      min-height: calc(6em + ${size.gutter}px);
+    }
     @media ${media.mdAndUp} {
       display: table-row;
       padding: 0;
@@ -131,14 +140,14 @@ export const tableCss = css`
     display: flex;
     flex-direction: column;
     span {
-      white-space: nowrap;
+      white-space: normal;
+      overflow-wrap: anywhere;
       &:first-of-type {
         text-transform: lowercase;
       }
     }
-    @media ${media.lgAndUp} {
-      flex-direction: row;
-      gap: 8px;
+    .tsml-timezone {
+      text-transform: uppercase;
     }
   }
 `;

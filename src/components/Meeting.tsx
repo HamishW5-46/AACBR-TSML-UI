@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
+import { formatTimezone } from '../helpers/format-timezone';
 
-import { DateTime, Info } from 'luxon';
+import { DateTime, Info, Settings } from 'luxon';
 import { Link as RouterLink } from 'react-router-dom';
 
 import {
@@ -116,20 +117,25 @@ export default function Meeting() {
       : undefined;
 
   // format time string (duration? or appointment?)
-  const formatTime = (start?: DateTime, end?: DateTime) => {
+  const formatTime = (start?: DateTime, end?: DateTime, utcOffset = false) => {
     if (!start) {
       return strings.appointment;
     }
 
+    const startLabel = start.toFormat('cccc t');
     if (end) {
+      const startZone =
+        start.offset !== end.offset
+          ? ` ${formatTimezone(start, utcOffset)}`
+          : '';
       if (start.weekday === end.weekday) {
-        return `${start.toFormat('cccc t')} – ${end.toFormat('t ZZZZ')}`;
+        return `${startLabel}${startZone} – ${end.toFormat('t')} ${formatTimezone(end, utcOffset)}`;
       }
 
-      return `${start.toFormat('cccc t')} – ${end.toFormat('cccc t ZZZZ')}`;
+      return `${startLabel}${startZone} – ${end.toFormat('cccc t')} ${formatTimezone(end, utcOffset)}`;
     }
 
-    return start.toFormat('cccc t ZZZZ');
+    return `${startLabel} ${formatTimezone(start, utcOffset)}`;
   };
 
   // directions URL link
@@ -290,22 +296,20 @@ export default function Meeting() {
           <div>
             <div>
               <h2>{strings.meeting_information}</h2>
-              {meeting.start &&
-                (meeting.start.zoneName === meeting.timezone ? (
-                  <p>{formatTime(meeting.start, meeting.end)}</p>
-                ) : (
-                  <dl>
-                    <dt>{strings.your_time}</dt>
-                    <dd>{formatTime(meeting.start, meeting.end)}</dd>
-                    <dt>{strings.local_time}</dt>
-                    <dd>
-                      {formatTime(
-                        meeting.start.setZone(meeting.timezone),
-                        meeting.end?.setZone(meeting.timezone)
-                      )}
-                    </dd>
-                  </dl>
-                ))}
+              {meeting.start && (
+                <dl>
+                  <dt>{strings.local_time}</dt>
+                  <dd>{formatTime(meeting.start, meeting.end)}</dd>
+                  <dt>{strings.your_time}</dt>
+                  <dd>
+                    {formatTime(
+                      meeting.start.setZone(Settings.defaultZone),
+                      meeting.end?.setZone(Settings.defaultZone),
+                      true
+                    )}
+                  </dd>
+                </dl>
+              )}
               {capabilities.type && meeting.types && (
                 <ul>
                   {meeting.types
