@@ -10,6 +10,7 @@
     "module": "esnext",
     "moduleResolution": "bundler",
     "noImplicitAny": true,
+    "rootDir": ".",
     "outDir": "public",
     "strict": true,
     "strictNullChecks": true,
