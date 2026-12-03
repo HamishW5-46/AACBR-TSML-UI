@@ -544,8 +544,9 @@ export function loadMeetingData(
   });
 
   // convert region to array, sort by name
-  indexes.region = flattenAndSortIndexes(indexes.region, (a, b) =>
-    a.name?.localeCompare(b.name)
+  indexes.region = flattenAndSortIndexes(
+    indexes.region,
+    (a, b) => a.name?.localeCompare(b.name)
   );
 
   // convert weekday to array and sort by ordinal
@@ -563,8 +564,9 @@ export function loadMeetingData(
   );
 
   // convert type to array and sort by name
-  indexes.type = flattenAndSortIndexes(indexes.type, (a, b) =>
-    a.name?.localeCompare(b.name)
+  indexes.type = flattenAndSortIndexes(
+    indexes.type,
+    (a, b) => a.name?.localeCompare(b.name)
   );
 
   const slugs = Object.keys(meetings);

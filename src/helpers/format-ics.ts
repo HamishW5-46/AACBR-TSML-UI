@@ -19,8 +19,12 @@ export function formatIcs(meeting: Meeting) {
   const event = [
     `SUMMARY:${meeting.name}`,
     `DTSTAMP:${start.setZone('UTC').toFormat(fmt)}Z`,
-    `DTSTART;TZID=${meeting.timezone}:${start.setZone(meeting.timezone).toFormat(fmt)}`,
-    `DTEND;TZID=${meeting.timezone}:${end.setZone(meeting.timezone).toFormat(fmt)}`,
+    `DTSTART;TZID=${meeting.timezone}:${start
+      .setZone(meeting.timezone)
+      .toFormat(fmt)}`,
+    `DTEND;TZID=${meeting.timezone}:${end
+      .setZone(meeting.timezone)
+      .toFormat(fmt)}`,
   ];
 
   // start building description

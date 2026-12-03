@@ -108,13 +108,13 @@ export default function Meeting() {
   const feedback_url = meeting.feedback_url
     ? meeting.feedback_url
     : !feedbackFormEnabled && feedback_emails.length
-      ? formatFeedbackEmail({
-          feedback_emails,
-          meeting,
-          settings,
-          strings,
-        })
-      : undefined;
+    ? formatFeedbackEmail({
+        feedback_emails,
+        meeting,
+        settings,
+        strings,
+      })
+    : undefined;
 
   // format time string (duration? or appointment?)
   const formatTime = (start?: DateTime, end?: DateTime, utcOffset = false) => {
@@ -129,10 +129,14 @@ export default function Meeting() {
           ? ` ${formatTimezone(start, utcOffset)}`
           : '';
       if (start.weekday === end.weekday) {
-        return `${startLabel}${startZone} – ${end.toFormat('t')} ${formatTimezone(end, utcOffset)}`;
+        return `${startLabel}${startZone} – ${end.toFormat(
+          't'
+        )} ${formatTimezone(end, utcOffset)}`;
       }
 
-      return `${startLabel}${startZone} – ${end.toFormat('cccc t')} ${formatTimezone(end, utcOffset)}`;
+      return `${startLabel}${startZone} – ${end.toFormat(
+        'cccc t'
+      )} ${formatTimezone(end, utcOffset)}`;
     }
 
     return `${startLabel} ${formatTimezone(start, utcOffset)}`;

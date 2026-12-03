@@ -18,7 +18,9 @@ export function formatFeedbackEmail({
   // remove extra query params from meeting URL
   let meetingUrl = formatUrl({ meeting: meeting.slug }, settings, true);
   if (settings.feedback_public_origin) {
-    meetingUrl = `${settings.feedback_public_origin.replace(/\/$/, '')}/${meeting.slug}/`;
+    meetingUrl = `${settings.feedback_public_origin.replace(/\/$/, '')}/${
+      meeting.slug
+    }/`;
   }
 
   // build message

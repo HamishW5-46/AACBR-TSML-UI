@@ -143,8 +143,8 @@ export const LocationProvider = ({ children }: PropsWithChildren) => {
             err.code === err.PERMISSION_DENIED
               ? denied
               : err.code === err.TIMEOUT
-                ? timeout
-                : unavailable
+              ? timeout
+              : unavailable
           );
           setLocationState({
             waitingForLocation: false,
