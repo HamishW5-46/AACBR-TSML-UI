@@ -70,9 +70,9 @@ for (const [context, address, conference] of [
 }
 
 test.describe('responsive timezone column', () => {
-  for (const width of [320, 390, 768, 1024]) {
+  for (const width of [320, 390, 767, 768, 991, 992, 1024, 1440]) {
     test(
-      'keeps timezone below the time without overlapping at ' + width + 'px',
+      'stacks mobile times and uses inline desktop times at ' + width + 'px',
       async ({ page }) => {
         await page.setViewportSize({ width, height: 900 });
         await page.clock.setFixedTime(new Date('2026-12-03T00:00:00Z'));
@@ -102,8 +102,18 @@ test.describe('responsive timezone column', () => {
         await expect(timezone).toHaveText('AEDT');
         const time = await row.locator('time span').first().boundingBox();
         const zone = await timezone.boundingBox();
+        const weekday = await row.locator('time span').last().boundingBox();
         const name = await row.locator('td.tsml-name a').boundingBox();
-        expect(zone!.y).toBeGreaterThanOrEqual(time!.y + time!.height - 1);
+        if (width < 768) {
+          expect(zone!.y).toBeGreaterThanOrEqual(time!.y + time!.height - 1);
+          expect(weekday!.y).toBeGreaterThanOrEqual(zone!.y + zone!.height - 1);
+        } else {
+          expect(Math.abs(zone!.y - time!.y)).toBeLessThan(1);
+          expect(Math.abs(weekday!.y - time!.y)).toBeLessThan(1);
+          expect(zone!.x).toBeGreaterThanOrEqual(time!.x + time!.width);
+          expect(weekday!.x).toBeGreaterThanOrEqual(zone!.x + zone!.width);
+          expect(weekday!.x + weekday!.width).toBeLessThanOrEqual(name!.x);
+        }
         expect(zone!.x + zone!.width).toBeLessThanOrEqual(name!.x);
         expect(time!.x + time!.width).toBeLessThanOrEqual(name!.x);
         if (width === 390)

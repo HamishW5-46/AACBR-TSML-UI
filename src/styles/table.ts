@@ -77,6 +77,9 @@ export const tableCss = css`
       display: table-cell;
       padding: ${size.gutter / 2}px !important;
       position: static !important;
+      &.tsml-time {
+        max-width: none;
+      }
       &.tsml-time,
       &.tsml-distance {
         padding-left: ${size.gutter}px !important;
@@ -120,6 +123,10 @@ export const tableCss = css`
     @media ${media.mdAndUp} {
       display: table-row;
       padding: 0;
+      &,
+      &:has(td.tsml-distance) {
+        min-height: 0;
+      }
     }
   }
 
@@ -148,6 +155,14 @@ export const tableCss = css`
     }
     .tsml-timezone {
       text-transform: uppercase;
+    }
+    @media ${media.mdAndUp} {
+      flex-direction: row;
+      gap: 8px;
+      span {
+        white-space: nowrap;
+        overflow-wrap: normal;
+      }
     }
   }
 `;
