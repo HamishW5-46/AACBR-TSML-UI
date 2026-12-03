@@ -181,9 +181,8 @@ export default function Dropdown({
         </div>
         {[
           options
-            ?.filter(
-              option =>
-                special[filter as keyof typeof special]?.includes(option.key)
+            ?.filter(option =>
+              special[filter as keyof typeof special]?.includes(option.key)
             )
             .sort(
               (a, b) =>

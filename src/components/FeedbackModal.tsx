@@ -92,7 +92,7 @@ export default function FeedbackModal({
 
   const publicUrl = settings.feedback_public_origin
     ? `${settings.feedback_public_origin.replace(/\/$/, '')}/${meeting.slug}/`
-    : meeting.url ?? window.location.href;
+    : (meeting.url ?? window.location.href);
   const turnstileSiteKey = settings.feedback_form?.turnstile_site_key;
   const changeFields = useMemo<FeedbackChangeField[]>(() => {
     const fields: FeedbackChangeField[] = [
