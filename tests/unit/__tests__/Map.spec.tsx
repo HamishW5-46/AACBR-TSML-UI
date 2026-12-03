@@ -55,7 +55,7 @@ describe('<Map />', () => {
           left: 0,
           bottom: 0,
           right: 0,
-        } as DOMRect)
+        }) as DOMRect
     );
   });
 

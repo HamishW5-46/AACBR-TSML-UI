@@ -93,7 +93,10 @@ let lastObserverOptions: IntersectionObserverInit | undefined;
 
 // @ts-ignore
 global.IntersectionObserver = class IntersectionObserver {
-  constructor(_cb: IntersectionObserverCallback, options?: IntersectionObserverInit) {
+  constructor(
+    _cb: IntersectionObserverCallback,
+    options?: IntersectionObserverInit
+  ) {
     lastObserverOptions = options;
   }
   disconnect() {

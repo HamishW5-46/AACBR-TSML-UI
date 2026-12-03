@@ -10,7 +10,7 @@ const MEETINGS = [
     timezone: 'America/New_York',
     formatted_address: '1 Water St, Vineyard Haven, MA 02568, USA',
     location: 'Steamship Terminal',
-    regions: ['Martha\'s Vineyard'],
+    regions: ["Martha's Vineyard"],
     types: ['O'],
   },
   {
@@ -34,12 +34,21 @@ async function mockApi(page: Page) {
 
 async function scan(page: Page) {
   return new AxeBuilder({ page })
-    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22a', 'wcag22aa'])
+    .withTags([
+      'wcag2a',
+      'wcag2aa',
+      'wcag21a',
+      'wcag21aa',
+      'wcag22a',
+      'wcag22aa',
+    ])
     .analyze();
 }
 
 test.describe('accessibility', () => {
-  test('meeting list view has no detectable a11y violations', async ({ page }) => {
+  test('meeting list view has no detectable a11y violations', async ({
+    page,
+  }) => {
     await mockApi(page);
     await page.goto('/tests/e2e/fixture.html');
     await expect(
@@ -50,7 +59,9 @@ test.describe('accessibility', () => {
     expect(violations).toEqual([]);
   });
 
-  test('meeting detail view has no detectable a11y violations', async ({ page }) => {
+  test('meeting detail view has no detectable a11y violations', async ({
+    page,
+  }) => {
     await mockApi(page);
     await page.goto('/tests/e2e/fixture.html#/wednesday-evening-group');
     await expect(

@@ -9,7 +9,7 @@ const MEETINGS = [
     timezone: 'America/New_York',
     formatted_address: '1 Water St, Vineyard Haven, MA 02568, USA',
     location: 'Steamship Terminal',
-    regions: ['Martha\'s Vineyard'],
+    regions: ["Martha's Vineyard"],
     types: ['O'],
   },
   {
@@ -51,7 +51,8 @@ async function loadApp(page: Page) {
   ).toBeVisible({ timeout: 15000 });
 }
 
-const meetingCell = (page: Page, name: string) => page.getByRole('cell', { name, exact: true });
+const meetingCell = (page: Page, name: string) =>
+  page.getByRole('cell', { name, exact: true });
 
 test.describe('meeting list', () => {
   test('renders all meetings from the API', async ({ page }) => {

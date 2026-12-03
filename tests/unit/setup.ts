@@ -7,12 +7,20 @@ import { TextEncoder, TextDecoder } from 'node:util';
 // These occur when tests render links with href/target attributes
 // jsdom doesn't support navigation but the errors are harmless in tests
 const originalStderr = process.stderr.write;
-process.stderr.write = function(chunk: any, encoding?: any, callback?: any): boolean {
+process.stderr.write = function (
+  chunk: any,
+  encoding?: any,
+  callback?: any
+): boolean {
   const message = chunk.toString();
   if (message.includes('Not implemented: navigation')) {
     return true;
   }
-  return originalStderr.apply(process.stderr, [chunk, encoding, callback] as any);
+  return originalStderr.apply(process.stderr, [
+    chunk,
+    encoding,
+    callback,
+  ] as any);
 };
 
 if (!globalThis.TextEncoder) {

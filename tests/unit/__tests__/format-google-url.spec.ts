@@ -14,7 +14,9 @@ const mockMeeting = {
 
 describe('formatGoogleUrl', () => {
   it('returns undefined without start', () => {
-    expect(formatGoogleUrl({ ...mockMeeting, start: undefined })).toBeUndefined();
+    expect(
+      formatGoogleUrl({ ...mockMeeting, start: undefined })
+    ).toBeUndefined();
   });
 
   it('returns undefined without end', () => {

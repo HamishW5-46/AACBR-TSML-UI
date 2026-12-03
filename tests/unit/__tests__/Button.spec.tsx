@@ -33,7 +33,9 @@ describe('<Button />', () => {
   });
 
   it('responds to small prop correctly', () => {
-    const { getByTestId } = render(<Button href="https://bar.com" icon="back" />);
+    const { getByTestId } = render(
+      <Button href="https://bar.com" icon="back" />
+    );
 
     const icon = getByTestId('icon-back');
 
